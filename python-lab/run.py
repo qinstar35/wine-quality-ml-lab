@@ -1,6 +1,7 @@
 """Train three classic models on the wine data, run one sample, render a report."""
 import argparse
 import json
+import unicodedata
 from collections import Counter
 from html import escape
 from pathlib import Path
@@ -9,6 +10,11 @@ import bayes
 import knn
 import tree as cart
 from data import FEATURES, KEYS, LABELS, NAMES, describe, fit_scaler, load_rows, scale, split
+
+
+def pad(text, width):
+    used = sum(2 if unicodedata.east_asian_width(ch) in "WF" else 1 for ch in text)
+    return text + " " * max(0, width - used)
 
 
 def confusion(rows, predict_one):
@@ -149,6 +155,7 @@ def main():
     parser.add_argument("--min-leaf", type=int, help="叶节点最小样本数，默认 8")
     parser.add_argument("--tune", action="store_true", help="在训练集内部划出验证集选择超参数")
     parser.add_argument("--evaluate", action="store_true", help="在留出集上评估三个模型")
+    parser.add_argument("--no-sample", action="store_true", help="只打印评估结果，不打印样本")
     parser.add_argument("--html", type=Path, help="输出 HTML 报告")
     args = parser.parse_args()
 
@@ -206,9 +213,25 @@ def main():
         print("k  " + "  ".join(f"{item['k']}:{item['accuracy']:.2%}" for item in tuning["k_scores"]))
         print("树 " + "  ".join(f"d{item['depth']}/m{item['min_leaf']}:{item['accuracy']:.2%}" for item in tuning["tree_scores"]))
         print()
-    print(f"== sample #{case['id']} (quality {case['quality']}) ==")
-    print(f"gold: {LABELS[case['label']]} | tree: {LABELS[case['tree']['label']]} "
-          f"{case['tree']['p']:.2f} | knn: {LABELS[case['knn']['label']]} | bayes: {LABELS[case['bayes']['label']]}")
+    if not args.no_sample:
+        print(f"== sample #{case['id']} (quality {case['quality']}) ==")
+        cells = [f"{pad(NAMES[key], 12)}{case['x'][key]:>8.3f} (z={case['scaled'][key]:+.2f})"
+                 for key in KEYS]
+        for i in range(0, len(cells), 2):
+            print("  " + "   ".join(cells[i:i + 2]))
+        print(f"gold : {LABELS[case['label']]}")
+        path = "  ".join(
+            f"{NAMES[key]} {'<=' if go_left else '>'} {cut:.2f}"
+            for key, cut, go_left in case["tree"]["path"]
+        ) or "root"
+        print(f"tree : {LABELS[case['tree']['label']]}  p = {case['tree']['p']:.3f}  "
+              f"leaf = {case['tree']['n']} 条")
+        print(f"       {path}")
+        votes = case["knn"]["votes"]
+        print(f"knn  : {LABELS[case['knn']['label']]}  投票 优质 {votes.get(1, 0)} / 普通 {votes.get(0, 0)}")
+        posterior = case["bayes"]["posterior"]
+        print(f"bayes: {LABELS[case['bayes']['label']]}  P(优质) = {posterior[1]:.2%}  "
+              f"P(普通) = {posterior[0]:.2%}")
     if evaluations:
         print()
         print(f"== hold-out evaluation ({len(test)} samples) ==")
@@ -216,8 +239,10 @@ def main():
             extra = ""
             if "size" in metrics:
                 size = metrics["size"]
-                extra = f"  {size['nodes']} 节点 / {size['leaves']} 叶 / 深度 {size['depth']}"
-            print(f"{name}  {metrics['accuracy']:.2%}{extra}")
+                extra = f"{size['nodes']} 节点 / {size['leaves']} 叶 / 深度 {size['depth']}"
+            table = metrics["table"]
+            print(f"{pad(name, 16)} {metrics['accuracy']:>6.2%}   [[{table[0][0]}, {table[0][1]}], "
+                  f"[{table[1][0]}, {table[1][1]}]]  {extra}")
         print()
         print("== class balance ==")
         print("训练集", describe(train), "测试集", describe(test))
