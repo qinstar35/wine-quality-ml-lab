@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>机器学习实验报告</title>
+<style>
+body{font:16px/1.7 system-ui;max-width:900px;margin:32px auto;padding:0 18px;color:#172236}
+section{background:#f6f7fc;border:1px solid #dee4f1;border-radius:12px;padding:16px;margin:18px 0}
+.bar{background:#e8ecf5;border-radius:6px;height:14px;overflow:hidden;margin:4px 0 12px}
+.bar span{display:block;height:100%}
+table{border-collapse:collapse;margin:8px 0}td,th{padding:6px 10px;border:1px solid #dee4f1;text-align:left}
+pre{overflow:auto} summary{cursor:pointer}
+</style>
+<h1>红酒品质三模型实验</h1>
+<p>数据为 UCI Wine Quality 红酒子集，标签按 quality ≥ 6 划成“优质 / 普通”。仅用于课程实验。</p>
+<section><h2>样本 #1270</h2>
+<p>原始 quality = 6，真实标签 优质，该样本属于测试集。</p>
+<table><thead><tr><th>特征</th><th>原始值</th><th>标准化后</th></tr></thead><tbody><tr><th>固定酸度</th><td>5.0000</td><td>-1.93</td></tr><tr><th>挥发性酸度</th><td>0.3800</td><td>-0.84</td></tr><tr><th>柠檬酸</th><td>0.0100</td><td>-1.33</td></tr><tr><th>残糖</th><td>1.6000</td><td>-0.67</td></tr><tr><th>氯化物</th><td>0.0480</td><td>-0.82</td></tr><tr><th>游离二氧化硫</th><td>26.0000</td><td>+1.02</td></tr><tr><th>总二氧化硫</th><td>60.0000</td><td>+0.47</td></tr><tr><th>密度</th><td>0.9908</td><td>-3.19</td></tr><tr><th>pH 值</th><td>3.7000</td><td>+2.58</td></tr><tr><th>硫酸盐</th><td>0.7500</td><td>+0.54</td></tr><tr><th>酒精度</th><td>14.0000</td><td>+3.38</td></tr></tbody></table></section>
+<section><h2>三个模型的结论</h2>
+<p>决策树 · 优质（叶内优质占比 86.8%，319 条样本）</p>
+<p>kNN（k = 5）· 优质（邻居投票 {1: 4, 0: 1}）</p>
+<p>朴素贝叶斯 · 优质</p><p>优质 · 100.00%</p><div class="bar"><span style="width:100.00%;background:#3f7f5f"></span></div><p>普通 · 0.00%</p><div class="bar"><span style="width:0.00%;background:#8a8f9a"></span></div></section>
+<section><h2>决策树判定路径</h2><ol><li>酒精度 &gt; 9.99 → 走右支</li><li>硫酸盐 &gt; 0.64 → 走右支</li><li>总二氧化硫 ≤ 102.00 → 走左支</li></ol></section>
+<section><h2>kNN 邻居</h2>
+<table><thead><tr><th>训练样本</th><th>欧氏距离</th><th>标签</th></tr></thead><tbody><tr><td>142</td><td>0.588</td><td>优质</td></tr><tr><td>1228</td><td>1.342</td><td>优质</td></tr><tr><td>1477</td><td>2.159</td><td>优质</td></tr><tr><td>1475</td><td>2.165</td><td>优质</td></tr><tr><td>131</td><td>2.692</td><td>普通</td></tr></tbody></table></section>
+
+
+
+</html>
