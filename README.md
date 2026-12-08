@@ -32,7 +32,7 @@ python python-lab/run.py --case 357 --k 5 --depth 6 --min-leaf 10 --html reports
 python python-lab/run.py --case 39  --k 5 --depth 6 --min-leaf 10 --html reports/case2.html
 ```
 
-`--case` 是测试集里的行号，`--html` 会把结论渲染成一个网页，方便截图。
+`--case` 是测试集里的行号，`--html` 会把结论渲染成一个网页，方便截图。不加参数时用的就是上面选出来的那组值（k=5，深度 8，最小叶样本 8），所以直接跑 `python python-lab/run.py --evaluate` 也能复现表里的数字。
 
 ## 文件
 

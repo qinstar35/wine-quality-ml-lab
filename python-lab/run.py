@@ -144,9 +144,9 @@ def tune_params(train):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--case", type=int, default=0, help="测试集行号")
-    parser.add_argument("--k", type=int, help="kNN 的邻居数，默认 15")
-    parser.add_argument("--depth", type=int, help="决策树最大深度，默认 4")
-    parser.add_argument("--min-leaf", type=int, help="叶节点最小样本数，默认 20")
+    parser.add_argument("--k", type=int, help="kNN 的邻居数，默认 5")
+    parser.add_argument("--depth", type=int, help="决策树最大深度，默认 8")
+    parser.add_argument("--min-leaf", type=int, help="叶节点最小样本数，默认 8")
     parser.add_argument("--tune", action="store_true", help="在训练集内部划出验证集选择超参数")
     parser.add_argument("--evaluate", action="store_true", help="在留出集上评估三个模型")
     parser.add_argument("--html", type=Path, help="输出 HTML 报告")
@@ -161,9 +161,9 @@ def main():
     if args.tune:
         tuning = tune_params(train)
         args.k, args.depth, args.min_leaf = tuning["k"], tuning["depth"], tuning["min_leaf"]
-    args.k = 15 if args.k is None else args.k
-    args.depth = 4 if args.depth is None else args.depth
-    args.min_leaf = 20 if args.min_leaf is None else args.min_leaf
+    args.k = 5 if args.k is None else args.k
+    args.depth = 8 if args.depth is None else args.depth
+    args.min_leaf = 8 if args.min_leaf is None else args.min_leaf
 
     stats = fit_scaler(train)
     for row in train + test:
